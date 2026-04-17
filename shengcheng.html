@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Word作业助手 V43.0 - 无损修复版</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        /* ── CSS 变量 ── */
+        @font-face {
+          font-family: 'Engravers Gothic BT';
+          src: url('EngraversGothicBT.ttf') format('truetype');
+          font-weight: normal;
+          font-style: normal;
+          font-display: swap;
+        }
+        :root {  --font-main: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --page-max-width: 1200px;
+  --page-padding: 24px;
+ --bg:#ffffff; --bg-card:#ffffff; --bg-hover:#f8fafc; --border:#e5e7eb; --text:#1f2937; --text-muted:#9ca3af; --shadow:0 1px 3px rgba(0,0,0,0.1); --shadow-card:0 4px 20px rgba(0,0,0,0.07); --accent:#3b82f6; --accent-2:#8b5cf6; --accent-3:#ec4899; --header-bg:rgba(255,255,255,0.95); }
+        [data-theme="dark"] { --bg:#0a0a0f; --bg-card:#111118; --bg-hover:#1a1a24; --border:#1f1f2e; --text:#f3f4f6; --text-muted:#6b7280; --shadow:0 1px 3px rgba(0,0,0,0.3); --shadow-card:0 4px 20px rgba(0,0,0,0.25); --header-bg:rgba(10,10,15,0.95); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; transition: background 0.3s, color 0.3s; }
+
+        /* ── 动态渐变背景 ── */
+        .animated-bg { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 0; overflow: hidden; }
+        .gradient-orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.15; animation: float 30s ease-in-out infinite; }
+        [data-theme="dark"] .gradient-orb { opacity: 0.08; }
+        .gradient-orb-1 { width: 500px; height: 500px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); top: -150px; left: -100px; }
+        .gradient-orb-2 { width: 400px; height: 400px; background: linear-gradient(135deg, #06b6d4, #3b82f6); top: 20%; right: -100px; animation-delay: -10s; }
+        .gradient-orb-3 { width: 350px; height: 350px; background: linear-gradient(135deg, #8b5cf6, #ec4899); bottom: 30%; left: 20%; animation-delay: -20s; }
+        @keyframes float { 0%,100%{transform:translate(0,0) scale(1)} 25%{transform:translate(80px,-50px) scale(1.1)} 50%{transform:translate(-40px,80px) scale(0.9)} 75%{transform:translate(-60px,-30px) scale(1.05)} }
+
+        /* ── Header ── */
+        .header { position: sticky; top: 0; z-index: 100; background: var(--header-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); transition: background 0.3s, border-color 0.3s; }
+        .header-inner { max-width: 1400px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; gap: 16px; }
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+        .logo img { width: 32px; height: 32px; object-fit: contain; border-radius: 8px; }
+        .logo-text { font-size: 18px; font-weight: 500; font-family: 'Engravers Gothic BT', 'EngraversGothic BT', Impact, sans-serif; background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: gradient-shift 6s ease infinite; }
+        @keyframes gradient-shift { 0%{background-position:0% center} 50%{background-position:100% center} 100%{background-position:0% center} }
+        .page-title-wrap { display: flex; align-items: center; gap: 0; flex: 1; }
+        .logo-sep { color: var(--text-muted); font-size: 16px; margin: 0 8px; }
+        .header-title { font-size: 14px; color: var(--text-muted); font-weight: 400; white-space: nowrap; }
+        .sub-back { margin-left: 0; padding: 6px 16px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: #fff; border: none; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 10px rgba(59,130,246,0.35); transition: all 0.2s; white-space: nowrap; flex-shrink: 0; }
+        .sub-back:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(59,130,246,0.45); }
+
+        /* ── 搜索框 ── */
+        .search-wrap { flex: 1; max-width: 400px; position: relative; }
+        .search-box { width: 100%; display: flex; align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; transition: all 0.2s; box-shadow: var(--shadow); }
+        .search-box:focus-within { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+        .search-box input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); padding: 0 16px; height: 40px; font-size: 14px; }
+        .search-box input::placeholder { color: var(--text-muted); }
+        .search-btn { background: transparent; border: none; color: var(--text-muted); padding: 0 14px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: color 0.2s; }
+        .search-btn:hover { color: #3b82f6; }
+    
+        /* ── 主内容 ── */
+        .main { position: relative; z-index: 1; max-width: var(--page-max-width); margin: 0 auto; padding: 32px 24px 60px; }
+        .card { background: var(--bg-card); border-radius: 16px; padding: 32px; box-shadow: var(--shadow-card); border: 1px solid var(--border); }
+        .card-title { font-size: 24px; font-weight: 700; text-align: center; margin-bottom: 28px; color: var(--text); font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .input-item { margin-bottom: 20px; border: 1px solid var(--border); padding: 16px 18px; border-radius: 12px; background: var(--bg); transition: border-color 0.2s; }
+        .input-item label { font-size: 14px; font-weight: 500; color: var(--text); display: block; margin-bottom: 8px; }
+        .input-item input[type="file"] { font-size: 13px; width: 100%; }
+        button.run-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: white; border: none; border-radius: 12px; cursor: pointer; font-size: 16px; font-weight: 600; box-shadow: 0 4px 15px rgba(59,130,246,0.4); transition: all 0.3s; font-family: inherit; }
+        button.run-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(59,130,246,0.5); }
+        #log { margin-top: 20px; height: 180px; background: #0d1117; color: #3b82f6; padding: 16px; border-radius: 10px; overflow-y: auto; font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: 13px; line-height: 1.6; }
+
+        @media (max-width: 640px) { .main { padding: 24px 16px 48px; } .card { padding: 24px 20px; } }
+    
+/* ── 响应式适配 ── */
+@media (max-width: 768px) {
+  :root {
+    --page-max-width: 100%;
+    --page-padding: 16px;
+  }
+  body { font-size: 14px; }
+  .header-inner { padding: 0 16px; gap: 10px; }
+  .logo-text { font-size: 15px; }
+  .header-title { display: none; }
+  .page-title-wrap .logo-sep,
+  .page-title-wrap .header-title { display: none; }
+  .sub-back { padding: 5px 10px; font-size: 12px; }
+  .card-grid, .bookmark-grid, .links-container, .cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<!-- 动态渐变背景 -->
+<div class="animated-bg">
+    <div class="gradient-orb gradient-orb-1"></div>
+    <div class="gradient-orb gradient-orb-2"></div>
+    <div class="gradient-orb gradient-orb-3"></div>
+</div>
+
+<!-- Header -->
+<header class="header">
+    <div class="header-inner">
+        <a class="logo" href="index.html">
+            <img src="logo.png" alt="Jensen" onerror="this.style.display='none'">
+            <span class="logo-text">Jensen</span>
+        </a>
+        <div class="search-wrap">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索网站…" autocomplete="off">
+                <button class="search-btn" id="searchBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div class="page-title-wrap">
+            <span class="logo-sep">›</span>
+            <span class="header-title">Word 作业助手 V43.0</span>
+        </div>
+        <a class="sub-back" href="index.html">← 返回首页</a>
+        </div>
+</header>
+
+<!-- Main -->
+<main class="main">
+    <div class="card">
+        <h2 class="card-title">Word 作业助手 V43.0</h2>
+        <div class="input-item"><label>Excel 数据</label><input type="file" id="ex" accept=".xlsx"></div>
+        <div class="input-item"><label>Word 模板</label><input type="file" id="wd" accept=".docx" multiple></div>
+        <div class="input-item"><label>签名 (PNG)</label><input type="file" id="pg" accept=".png"></div>
+        <button class="run-btn" onclick="go()">开始处理 (V33逻辑+结构优化)</button>
+        <div id="log">就绪。已修复 V42 导致的文档损坏问题。</div>
+    </div>
+</main>
+
+<script>
+    let db = [];
+    let signBuf = null;
+    let signWH = { w: 0, h: 0 };
+    const WNS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+
+    function log(m) {
+        const d = document.getElementById('log');
+        d.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${m}</div>`;
+        d.scrollTop = d.scrollHeight;
+    }
+
+    document.getElementById('ex').onchange = async (e) => {
+        const b = await e.target.files[0].arrayBuffer();
+        const s = XLSX.read(b).Sheets[XLSX.read(b).SheetNames[0]];
+        db = XLSX.utils.sheet_to_json(s).map(r => ({
+            id: String(r["学号"]||""), name: String(r["姓名"]||""), major: String(r["专业"]||""),
+            clz: String(r["班级"]||""), tchr: String(r["教师姓名"]||r["教师"]||""),
+            loc: String(r["实验地点"]||""), total: String(r["合计"]||r["总分"]||""),
+            exps: Array.from({length: 12}, (_,i)=>({ d: String(r[`日期${i+1}`]||""), s: String(r[`成绩${i+1}`]||"") }))
+        }));
+        log("Excel 载入: " + db.length + " 条");
+    };
+
+    document.getElementById('pg').onchange = async (e) => {
+        const f = e.target.files[0];
+        signBuf = await f.arrayBuffer();
+        const i = new Image();
+        i.onload = () => { signWH = { w: i.width, h: i.height }; };
+        i.src = URL.createObjectURL(f);
+    };
+
+    async function go() {
+        const files = document.getElementById('wd').files;
+        if(!db.length || !files.length) return alert("文件缺失");
+        const zipOut = new JSZip();
+        for(let i=0; i<Math.min(db.length, files.length); i++) {
+            const stu = db[i];
+            const zip = await JSZip.loadAsync(await files[i].arrayBuffer());
+            const blob = await transform(zip, stu);
+            zipOut.file(`${stu.id}${stu.name}.docx`, blob);
+            log("处理完毕: " + stu.name);
+        }
+        saveAs(await zipOut.generateAsync({type:"blob"}), `V43_Final_${Date.now()}.zip`);
+    }
+
+    async function transform(zip, stu) {
+        let xml = await zip.file("word/document.xml").async("string");
+        const doc = new DOMParser().parseFromString(xml, "application/xml");
+        const ps = Array.from(doc.getElementsByTagNameNS(WNS, "p"));
+        const rules = [
+            {k:/专\s*业[:：]?/, v:"专    业：" + stu.major},
+            {k:/班\s*级[:：]?/, v:"班    级：" + stu.clz},
+            {k:/学\s*号[:：]?/, v:"学    号：" + stu.id},
+            {k:/学生姓名[:：]?/, v:"学生姓名：" + stu.name},
+            {k:/教师姓名[:：]?/, v:"教师姓名：" + stu.tchr}
+        ];
+        ps.slice(0, 100).forEach(p => {
+            const txt = p.textContent;
+            rules.forEach(r => {
+                if(r.k.test(txt) && !txt.includes("日期") && !txt.includes("地点")) safeReplace(p, r.v);
+            });
+        });
+        const tbls = doc.getElementsByTagNameNS(WNS, "tbl");
+        let expPtr = 0;
+        for(let t=0; t<tbls.length; t++) {
+            const trs = tbls[t].getElementsByTagNameNS(WNS, "tr");
+            const tTxt = tbls[t].textContent;
+            if(tTxt.includes("项目名称") || tTxt.includes("最终") || tTxt.includes("1-6")) {
+                for(let r=0; r<trs.length; r++) {
+                    const tcs = trs[r].getElementsByTagNameNS(WNS, "tc");
+                    const sn = tcs[0]?.textContent.trim();
+                    if(/^\d+$/.test(sn)) {
+                        const d = stu.exps[parseInt(sn)-1];
+                        if(d) {
+                            safeReplace(tcs[2].getElementsByTagNameNS(WNS, "p")[0], d.d);
+                            safeReplace(tcs[3].getElementsByTagNameNS(WNS, "p")[0], d.s);
+                        }
+                    } else if(sn && (sn.includes("最终") || sn.includes("合计"))) {
+                        safeReplace(tcs[1].getElementsByTagNameNS(WNS, "p")[0], stu.total);
+                    }
+                }
+            }
+            if(tTxt.includes("专") && tTxt.includes("学") && tTxt.includes("点")) {
+                if(expPtr < stu.exps.length) {
+                    const data = stu.exps[expPtr];
+                    const cells = Array.from(tbls[t].getElementsByTagNameNS(WNS, "tc"));
+                    cells.forEach((cell, idx) => {
+                        const ct = cell.textContent;
+                        if(/专\s*业/.test(ct)) safeReplace(cells[idx+1].getElementsByTagNameNS(WNS, "p")[0], stu.major);
+                        if(/班\s*级/.test(ct)) safeReplace(cells[idx+1].getElementsByTagNameNS(WNS, "p")[0], stu.clz);
+                        if(/学\s*号/.test(ct)) safeReplace(cells[idx+1].getElementsByTagNameNS(WNS, "p")[0], stu.id);
+                        if(/姓\s*名/.test(ct)) safeReplace(cells[idx+1].getElementsByTagNameNS(WNS, "p")[0], stu.name);
+                        if(/时\s*间/.test(ct)) safeReplace(cells[idx+1].getElementsByTagNameNS(WNS, "p")[0], data.d);
+                        if(/地\s*点/.test(ct)) safeReplace(cells[idx+1].getElementsByTagNameNS(WNS, "p")[0], stu.loc);
+                    });
+                    expPtr++;
+                }
+            }
+        }
+        let rid = "";
+        if(signBuf) {
+            const f = `word/media/sig_${Math.random().toString(36).slice(5)}.png`;
+            zip.file(f, signBuf);
+            rid = await addRel(zip, f);
+        }
+        let exNo = 0;
+        for(let i=0; i<ps.length; i++) {
+            if(ps[i].textContent.includes("1、实验步骤编写明确")) {
+                const s = parseFloat(stu.exps[exNo]?.s || 0);
+                for(let k=1; k<=3; k++) {
+                    const hit = (k===1 && s>=30) || (k===2 && s>=20 && s<30) || (k===3 && s<20);
+                    const ts = ps[i+k]?.getElementsByTagNameNS(WNS, "t");
+                    if(ts) {
+                        for(let t of ts) if(/[（\(]\s*[）\)]/.test(t.textContent)) t.textContent = t.textContent.replace(/[（\(]\s*[）\)]/, hit ? "（√）" : "（  ）");
+                    }
+                }
+                for(let j=i; j<i+15; j++) {
+                    if(ps[j].textContent.includes("成绩") && ps[j].textContent.includes("签章")) {
+                        safeReplace(ps[j], `成绩：${stu.exps[exNo].s}   指导教师签章：`); unlock(ps[j], doc);
+                        if(rid) insertImg(doc, ps[j], rid);
+                    }
+                    if(ps[j].textContent.includes("批阅日期")) { safeReplace(ps[j], `批阅日期：${stu.exps[exNo].d}`); break; }
+                }
+                exNo++;
+            }
+        }
+        zip.file("word/document.xml", new XMLSerializer().serializeToString(doc));
+        return await zip.generateAsync({type:"blob"});
+    }
+
+    function safeReplace(p, val) {
+        if(!p) return;
+        const ts = p.getElementsByTagNameNS(WNS, "t");
+        if(ts.length > 0) { ts[0].textContent = val; for(let i=1; i<ts.length; i++) ts[i].textContent = ""; }
+        else { const r = p.ownerDocument.createElementNS(WNS, "w:r"); const t = p.ownerDocument.createElementNS(WNS, "w:t"); t.textContent = val; r.appendChild(t); p.appendChild(r); }
+    }
+
+    function unlock(p, doc) {
+        let pPr = p.getElementsByTagNameNS(WNS, "pPr")[0];
+        if(!pPr) { pPr = doc.createElementNS(WNS, "w:pPr"); p.insertBefore(pPr, p.firstChild); }
+        let sp = pPr.getElementsByTagNameNS(WNS, "spacing")[0];
+        if(!sp) { sp = doc.createElementNS(WNS, "w:spacing"); pPr.appendChild(sp); }
+        sp.setAttribute("w:line", "240"); sp.setAttribute("w:lineRule", "auto");
+    }
+
+    async function addRel(zip, path) {
+        let rXml = await zip.file("word/_rels/document.xml.rels").async("string");
+        const rDoc = new DOMParser().parseFromString(rXml, "application/xml");
+        const id = "rIdZ" + Math.floor(Math.random()*10000);
+        const rel = rDoc.createElement("Relationship");
+        rel.setAttribute("Id", id);
+        rel.setAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image");
+        rel.setAttribute("Target", path.replace("word/",""));
+        rDoc.documentElement.appendChild(rel);
+        zip.file("word/_rels/document.xml.rels", new XMLSerializer().serializeToString(rDoc));
+        return id;
+    }
+
+    function insertImg(doc, p, rid) {
+        const h = 360000, w = Math.round(h * (signWH.w / signWH.h || 1));
+        const xml = `<w:r xmlns:w="${WNS}"><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="${w}" cy="${h}"/><wp:docPr id="${Date.now()%1000}" name="img"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="img"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="${rid}"/></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+        const frag = new DOMParser().parseFromString(xml, "application/xml").documentElement;
+        p.appendChild(doc.importNode(frag, true));
+    }
+</script>
+
+<script>
+// 主题切换
+const themeToggle = document.getElementById('themeToggle');
+if (localStorage.getItem('jensen-theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+}
+themeToggle.addEventListener('click', () => {
+    const isDark = document.documentElement.hasAttribute('data-theme');
+    if (isDark) { document.documentElement.removeAttribute('data-theme'); localStorage.setItem('jensen-theme', 'light'); }
+    else { document.documentElement.setAttribute('data-theme', 'dark'); localStorage.setItem('jensen-theme', 'dark'); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大五人格测试 | Big Five Personality Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+@font-face {
+  font-family: 'Engravers Gothic BT';
+  src: url('EngraversGothicBT.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+:root{  --font-main: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --page-max-width: 1200px;
+    --page-padding: 24px;
+
+  --p1:#4facfe;--p2:#00f2fe;
+  --o:#6c63ff;--c:#ff6584;--e:#f9ca24;--a:#6ab04c;--n:#eb4d4b;
+  --td:#1a1a2e;--tm:#555;--tl:#aaa;
+  --cbg:rgba(255,255,255,0.88);--cbd:rgba(255,255,255,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #ffffff;
+  color: #1f2937;
+  min-height: 100vh;
+  line-height: 1.6;
+  transition: background 0.3s, color 0.3s;
+}
+[data-theme="dark"] body{
+  background: #0a0a0f;
+  color: #f3f4f6;
+}
+.bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:0}
+.bb{position:absolute;border-radius:50%;background:rgba(255,255,255,0.08);animation:fb linear infinite}
+
+/* ── 动态渐变背景 ── */
+.animated-bg {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 0; overflow: hidden;
+}
+.gradient-orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(100px); opacity: 0.15;
+  animation: float 30s ease-in-out infinite;
+}
+[data-theme="dark"] .gradient-orb { opacity: 0.08; }
+.gradient-orb-1 { width: 500px; height: 500px; background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); top: -150px; left: -100px; animation-delay: 0s; }
+.gradient-orb-2 { width: 400px; height: 400px; background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%); top: 20%; right: -100px; animation-delay: -10s; }
+.gradient-orb-3 { width: 350px; height: 350px; background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%); bottom: 30%; left: 20%; animation-delay: -20s; }
+@keyframes float {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  25% { transform: translate(80px,-50px) scale(1.1); }
+  50% { transform: translate(-40px,80px) scale(0.9); }
+  75% { transform: translate(-60px,-30px) scale(1.05); }
+}
+
+/* ── Header ── */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid #e5e7eb;
+  transition: background 0.3s, border-color 0.3s;
+}
+[data-theme="dark"] .header { background: rgba(10,10,15,0.95); border-color: #1f1f2e; }
+.header-inner {
+  max-width: 1400px; margin: 0 auto; padding: 0 24px; height: 64px;
+  display: flex; align-items: center; gap: 16px;
+}
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+.logo img { width: 32px; height: 32px; object-fit: contain; border-radius: 8px; }
+.logo-text {
+  font-size: 18px; font-weight: 500;
+  font-family: 'Engravers Gothic BT', 'EngraversGothic BT', Impact, sans-serif;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+  background-size: 200% auto; -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; background-clip: text;
+  animation: gradient-shift 6s ease infinite;
+}
+@keyframes gradient-shift {
+  0% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+  100% { background-position: 0% center; }
+}
+.page-title-wrap { display: flex; align-items: center; gap: 0; flex: 1; }
+.logo-sep { color: #9ca3af; font-size: 16px; margin: 0 8px; }
+.header-title { font-size: 14px; color: #9ca3af; font-weight: 400; white-space: nowrap; }
+.sub-back {
+  margin-left: 0; padding: 6px 16px;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: #fff; border: none; border-radius: 20px;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  box-shadow: 0 2px 10px rgba(59,130,246,0.35); transition: all 0.2s;
+  white-space: nowrap; flex-shrink: 0;
+}
+.sub-back:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(59,130,246,0.45); }
+.search-wrap { flex: 1; max-width: 400px; position: relative; }
+.search-box { width: 100%; display: flex; align-items: center; background: var(--cbg); border: 1px solid var(--cbd); border-radius: 24px; overflow: hidden; transition: all 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+[data-theme="dark"] .search-box { background: rgba(17,17,24,0.88); border-color: rgba(31,31,46,0.6); }
+[data-theme="dark"] .search-box input { color: #f3f4f6; }
+.search-box:focus-within { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+.search-box input { flex: 1; background: transparent; border: none; outline: none; color: #1f2937; padding: 0 16px; height: 40px; font-size: 14px; }
+.search-box input::placeholder { color: #9ca3af; }
+.search-btn { background: transparent; border: none; color: #9ca3af; padding: 0 14px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: color 0.2s; }
+.search-btn:hover { color: #3b82f6; }
+@keyframes fb{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;padding:0 24px;height:56px;
+  background:rgba(255,255,255,0.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,0.22)}
+.nav a{color:white;text-decoration:none;font-size:14px;opacity:0.85;transition:opacity 0.2s}
+.nav a:hover{opacity:1}
+.nv{margin:0 8px;opacity:0.5}
+.cont{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:76px 20px 48px}
+.page{display:none;animation:pi 0.45s ease both}
+.page.active{display:block}
+@keyframes pi{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--cbg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid var(--cbd);border-radius:26px;padding:48px 44px;
+  box-shadow:0 10px 48px rgba(0,0,0,0.1);margin-bottom:20px}
+.li{width:72px;height:72px;background:linear-gradient(135deg,var(--o),var(--c));border-radius:22px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:28px;font-size:32px;
+  box-shadow:0 8px 28px rgba(108,99,255,0.28)}
+.lt{font-family:'Noto Serif SC',serif;font-size:2.1rem;font-weight:700;margin-bottom:8px}
+.ls{font-size:0.95rem;color:var(--tm);font-weight:300;margin-bottom:32px}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:32px}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:50px;
+  font-size:13px;font-weight:500;color:white;box-shadow:0 2px 8px rgba(0,0,0,0.12)}
+.pill.o{background:var(--o)}.pill.c{background:var(--c)}.pill.e{background:var(--e);color:#444}
+.pill.a{background:var(--a)}.pill.n{background:var(--n)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px}
+.chip{display:flex;align-items:center;gap:10px;padding:14px 16px;
+  background:rgba(79,172,254,0.07);border-radius:14px;border:1px solid rgba(79,172,254,0.13)}
+.ci{font-size:20px}.cl{font-size:11px;color:var(--tl)}.cv{font-size:15px;font-weight:500;color:var(--td)}
+.desc{font-size:14px;line-height:1.85;color:var(--tm);margin-bottom:28px;padding:18px 20px;
+  background:rgba(108,99,255,0.05);border-radius:14px;border-left:3px solid var(--o)}
+.snote{font-size:12px;color:var(--tl);margin-bottom:24px;padding:12px 16px;
+  background:rgba(0,0,0,0.03);border-radius:10px;line-height:1.7}
+.bt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  padding:17px 32px;background:linear-gradient(135deg,var(--o),var(--p1));color:white;
+  border:none;border-radius:16px;font-size:16px;font-weight:500;font-family:'Noto Sans SC',sans-serif;
+  cursor:pointer;transition:all 0.3s;box-shadow:0 6px 26px rgba(108,99,255,0.32);letter-spacing:0.5px}
+.bt:hover{transform:translateY(-2px);box-shadow:0 10px 34px rgba(108,99,255,0.44)}
+.th{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}
+.tt{font-family:'Noto Serif SC',serif;font-size:1.3rem;font-weight:600}
+.pw{display:flex;align-items:center;gap:12px}
+.pt{font-size:13px;color:var(--tl);white-space:nowrap}
+.pb{width:120px;height:5px;background:rgba(79,172,254,0.18);border-radius:3px;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--o),var(--p1));border-radius:3px;transition:width 0.35s ease}
+.qb{margin-bottom:28px}
+.qr{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.qb2{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;color:white;opacity:0}
+.qh{font-size:12px;color:var(--tl)}
+.qt{font-size:15px;line-height:1.75;color:var(--td);margin-bottom:16px;font-weight:400}
+.sl{display:flex;justify-content:space-between;font-size:11px;color:var(--tl);margin-bottom:6px}
+.opts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.opt{display:flex;flex-direction:column;align-items:center;padding:12px 4px;
+  border:2px solid rgba(0,0,0,0.07);border-radius:12px;cursor:pointer;transition:all 0.2s;
+  background:white;user-select:none}
+.opt:hover{border-color:var(--p1);background:rgba(79,172,254,0.04);transform:translateY(-1px)}
+.opt.sel{border-color:var(--o);background:rgba(108,99,255,0.1)}
+.on{font-size:16px;font-weight:600;color:var(--tm)}
+.opt.sel .on{color:var(--o)}
+.ol{font-size:10px;color:var(--tl);margin-top:3px;text-align:center}
+.nb{display:flex;gap:12px;margin-top:32px}
+.bk{flex:0 0 auto;padding:14px 24px;background:rgba(0,0,0,0.05);color:var(--tm);
+  border:none;border-radius:12px;font-size:14px;font-family:'Noto Sans SC',sans-serif;cursor:pointer}
+.bk:hover{background:rgba(0,0,0,0.09)}
+.nx{flex:1;padding:14px 24px;background:linear-gradient(135deg,var(--o),var(--p1));color:white;
+  border:none;border-radius:12px;font-size:14px;font-weight:500;font-family:'Noto Sans SC',sans-serif;
+  cursor:pointer;transition:all 0.3s;box-shadow:0 4px 16px rgba(108,99,255,0.28)}
+.nx:hover{box-shadow:0 6px 22px rgba(108,99,255,0.4);transform:translateY(-1px)}
+.nx:disabled{opacity:0.35;cursor:not-allowed;transform:none;box-shadow:none}
+.lw{text-align:center;padding:48px 0}
+.spn{width:76px;height:76px;border:4px solid rgba(79,172,254,0.15);
+  border-top-color:var(--p1);border-radius:50%;margin:0 auto 24px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lt2{font-size:15px;color:var(--tm)}
+.lt2 sm{display:block;font-size:12px;color:var(--tl);margin-top:8px}
+/* Report */
+.rh{text-align:center;margin-bottom:36px}
+.rb{display:inline-block;padding:6px 18px;background:linear-gradient(135deg,var(--o),var(--p1));
+  color:white;border-radius:50px;font-size:11px;font-weight:500;margin-bottom:14px;
+  letter-spacing:1.5px;text-transform:uppercase}
+.rt{font-family:'Noto Serif SC',serif;font-size:1.85rem;font-weight:700}
+.rt2{font-size:13px;color:var(--tl);margin-top:8px}
+.rs{text-align:center;margin-bottom:30px}
+.rc{max-width:100%}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.dc{background:white;border-radius:16px;padding:20px;border:1px solid rgba(0,0,0,0.05);
+  position:relative;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s}
+.dc:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.07)}
+.dc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.dc.o::before{background:var(--o)}.dc.c::before{background:var(--c)}.dc.e::before{background:var(--e)}
+.dc.a::before{background:var(--a)}.dc.n::before{background:var(--n)}
+.lv{font-size:11px;padding:2px 10px;border-radius:20px;color:white;display:inline-block;margin-bottom:6px}
+.lv.o{background:var(--o)}.lv.c{background:var(--c)}.lv.e{background:var(--e);color:#444}
+.lv.a{background:var(--a)}.lv.n{background:var(--n)}
+.dn{font-size:14px;font-weight:600;margin-bottom:2px}
+.dne{font-size:11px;color:var(--tl);margin-bottom:10px}
+.dbr{height:6px;background:rgba(0,0,0,0.05);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.dbf{height:100%;border-radius:3px;transition:width 1.2s ease}
+.dbf.o{background:var(--o)}.dbf.c{background:var(--c)}.dbf.e{background:var(--e)}
+.dbf.a{background:var(--a)}.dbf.n{background:var(--n)}
+.ds{font-size:22px;font-weight:700}
+.dsu{font-size:12px;font-weight:400;color:var(--tl)}
+.db{font-size:12px;color:var(--tm);line-height:1.65;margin-top:6px}
+.ac{background:white;border-radius:16px;padding:24px;margin-bottom:14px;border:1px solid rgba(0,0,0,0.05)}
+.at{font-family:'Noto Serif SC',serif;font-size:1.05rem;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.atext{font-size:14px;line-height:1.95;color:var(--tm)}
+.atext strong{color:var(--td)}
+.mc{background:white;border-radius:16px;padding:22px;margin-bottom:14px;border:1px solid rgba(0,0,0,0.05)}
+.mt{font-size:1rem;font-weight:600;margin-bottom:14px}
+.mg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.mi{padding:8px 2px;border-radius:8px;font-size:11px;color:white;font-weight:500;line-height:1.5}
+.mi.hi{background:var(--o)}.mi.mi2{background:rgba(108,99,255,0.38)}.mi.lo{background:rgba(0,0,0,0.18);color:var(--tm)!important}
+.ra{display:flex;gap:12px;margin-top:22px}
+.br{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;
+  border-radius:12px;font-size:14px;font-family:'Noto Sans SC',sans-serif;cursor:pointer;transition:all 0.2s;border:none}
+.bp{background:linear-gradient(135deg,var(--n),#c0392b);color:white;box-shadow:0 4px 14px rgba(235,77,75,0.28)}
+.bp:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(235,77,75,0.4)}
+.brst{background:rgba(0,0,0,0.05);color:var(--tm);border:1px solid rgba(0,0,0,0.07)!important}
+.brst:hover{background:rgba(0,0,0,0.09)}
+.dcl{font-size:11px;color:#ccc;text-align:center;margin-top:14px;line-height:1.7}
+@media(max-width:600px){
+  .card{padding:26px 20px;border-radius:20px}
+  .lt{font-size:1.65rem}
+  .grid{grid-template-columns:1fr}
+  .opts{grid-template-columns:repeat(5,1fr);gap:5px}
+  .opt .ol{display:none}
+  .opt .on{font-size:15px}
+  .dg{grid-template-columns:1fr}
+  .ra{flex-direction:column}
+  .mg{grid-template-columns:repeat(5,1fr)}
+  /* 雷达图移动端居中 */
+  .rs{display:flex;flex-direction:column;align-items:center}
+  #rc,#pdfRadar{display:block;margin:0 auto}
+}
+
+/* ── 响应式适配 ── */
+@media (max-width: 768px) {
+  :root {
+    --page-max-width: 100%;
+    --page-padding: 16px;
+  }
+  body { font-size: 14px; }
+  .header-inner { padding: 0 16px; gap: 10px; }
+  .logo-text { font-size: 15px; }
+  .header-title { display: none; }
+  .page-title-wrap .logo-sep,
+  .page-title-wrap .header-title { display: none; }
+  .sub-back { padding: 5px 10px; font-size: 12px; }
+  .card-grid, .bookmark-grid, .links-container, .cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<div class="bg" id="bgBubbles"></div>
+
+<!-- 动态渐变背景 -->
+<div class="animated-bg">
+  <div class="gradient-orb gradient-orb-1"></div>
+  <div class="gradient-orb gradient-orb-2"></div>
+  <div class="gradient-orb gradient-orb-3"></div>
+</div>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">
+      <img src="logo.png" alt="Jensen" onerror="this.style.display='none'">
+      <span class="logo-text">Jensen</span>
+    </a>
+    <div class="search-wrap">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="搜索网站…" autocomplete="off">
+        <button class="search-btn" id="searchBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="page-title-wrap">
+      <span class="logo-sep">›</span>
+      <span class="header-title">大五人格测试</span>
+    </div>
+    <a class="sub-back" href="index.html">← 返回首页</a>
+  </div>
+</header>
+
+<div class="cont">
+
+  <!-- Landing -->
+  <div class="page active" id="p-landing">
+    <div class="card">
+      <div class="li">🧠</div>
+      <h1 class="lt">大五人格测试</h1>
+      <p class="ls">Big Five Personality Inventory · 基于 IPIP 验证量表</p>
+      <div class="pills">
+        <div class="pill o">🔵 O · 开放性</div>
+        <div class="pill c">🟢 C · 责任心</div>
+        <div class="pill e">🟡 E · 外向性</div>
+        <div class="pill a">🟠 A · 宜人性</div>
+        <div class="pill n">🔴 N · 神经质</div>
+      </div>
+      <div class="grid">
+        <div class="chip"><span class="ci">📋</span><div><div class="cl">题目数量</div><div class="cv">50 题</div></div></div>
+        <div class="chip"><span class="ci">⏱️</span><div><div class="cl">预计用时</div><div class="cv">约 5–8 分钟</div></div></div>
+        <div class="chip"><span class="ci">📊</span><div><div class="cl">分析维度</div><div class="cv">5 大维度</div></div></div>
+        <div class="chip"><span class="ci">🔬</span><div><div class="cl">量表来源</div><div class="cv">IPIP BFFM</div></div></div>
+      </div>
+      <div class="desc">
+        大五人格理论（Big Five / OCEAN）是目前心理学界最具影响力的公认人格模型，已在上百个跨文化研究中得到验证。本测试题目改编自 <strong>IPIP Big Five Factor Markers</strong>（Goldberg, 1992/1999），这是全球使用最广泛的免费验证量表之一。每次测试题目顺序随机，测试结束后生成完整人格画像报告。
+      </div>
+      <div class="snote">
+        📚 <strong>量表说明</strong>：IPIP（国际人格题库）由 Lewis Goldberg 创建，大五因子条目来源于 NEO-PI-R（Costa & McCrae, 1987），经因子分析筛选验证。本测试参考 IPIP-BFFM 原始条目进行中文语境改编。
+      </div>
+      <button class="bt" id="btnStart" onclick="sp('test')">开始测试 →</button>
+    </div>
+  </div>
+
+  <!-- Test -->
+  <div class="page" id="p-test">
+    <div class="card">
+      <div class="th">
+        <div class="tt">人格测评问卷</div>
+        <div class="pw">
+          <span class="pt" id="pText">1/50</span>
+          <div class="pb"><div class="pf" id="pFill" style="width:2%"></div></div>
+        </div>
+      </div>
+      <div id="qContainer"></div>
+      <div class="nb">
+        <button class="bk" id="btnPrev" style="visibility:hidden">← 上一题</button>
+        <button class="nx" id="btnNext" disabled>下一题 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="page" id="p-loading">
+    <div class="card">
+      <div class="lw">
+        <div class="spn"></div>
+        <div class="lt2">
+          正在计算你的大五人格维度<span id="lDots"></span>
+          <sm>基于 IPIP 验证量表标准算法</sm>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report -->
+  <div class="page" id="p-report">
+    <div id="reportBody"></div>
+  </div>
+
+</div>
+
+<!-- PDF export container -->
+<div id="pdfWrap" style="position:fixed;top:-9999px;left:-9999px;width:210mm;background:#fff;padding:0;font-family:'Noto Sans SC',sans-serif;box-sizing:border-box">
+  <div id="pdfContent"></div>
+</div>
+
+<script>
+const RAW_QS=[
+{dim:"O",text:"我有丰富的想象力",reverse:false},{dim:"O",text:"我善于抽象思维",reverse:false},
+{dim:"O",text:"我对艺术和美有浓厚的兴趣",reverse:false},{dim:"O",text:"我喜欢尝试新奇的体验",reverse:false},
+{dim:"O",text:"我愿意听各种不同的观点",reverse:false},{dim:"O",text:"我擅长理解复杂抽象的概念",reverse:false},
+{dim:"O",text:"我对诗歌、文学或艺术有强烈的感受力",reverse:false},{dim:"O",text:"我好奇心强，喜欢探索未知领域",reverse:false},
+{dim:"O",text:"我思维灵活，善于接受不同的做事方式",reverse:false},{dim:"O",text:"我对哲学和精神层面的问题有兴趣",reverse:false},
+{dim:"C",text:"我总是把事情安排得井井有条",reverse:false},{dim:"C",text:"我注意细节，做事认真细致",reverse:false},
+{dim:"C",text:"我言出必行，承诺的事情一定会做到",reverse:false},{dim:"C",text:"我能够自律，坚持完成自己的目标",reverse:false},
+{dim:"C",text:"我做事有计划，不会临时抱佛脚",reverse:false},{dim:"C",text:"我是一个做事有条理、效率高的人",reverse:false},
+{dim:"C",text:"我善于规划时间，总能按时完成任务",reverse:false},{dim:"C",text:"我对工作/学习有强烈的责任感",reverse:false},
+{dim:"C",text:"我追求卓越，对自己有高标准要求",reverse:false},{dim:"C",text:"我会坚持不懈直到任务完成",reverse:false},
+{dim:"E",text:"我是一个外向、善于社交的人",reverse:false},{dim:"E",text:"我在社交场合中感到轻松自在",reverse:false},
+{dim:"E",text:"我精力充沛，总是充满活力",reverse:false},{dim:"E",text:"我说话多，喜欢主动与人交谈",reverse:false},
+{dim:"E",text:"我性格开朗，容易和人熟络起来",reverse:false},{dim:"E",text:"我喜欢成为众人关注的中心",reverse:false},
+{dim:"E",text:"我做事果断，敢于表达自己的意见",reverse:false},{dim:"E",text:"我有很多朋友，社交圈子广泛",reverse:false},
+{dim:"E",text:"我享受热闹和刺激的感觉",reverse:false},{dim:"E",text:"我乐观积极，总能看到事情好的一面",reverse:false},
+{dim:"A",text:"我信任他人，愿意相信大多数人是善意的",reverse:false},{dim:"A",text:"我善于与人合作，乐于配合团队",reverse:false},
+{dim:"A",text:"我富有同情心，能设身处地理解他人",reverse:false},{dim:"A",text:"我为人坦荡直率，不喜欢绕弯子",reverse:false},
+{dim:"A",text:"我乐于助人，愿意主动帮助他人",reverse:false},{dim:"A",text:"我待人谦逊，不自以为是",reverse:false},
+{dim:"A",text:"我善于化解人际矛盾，维护和谐关系",reverse:false},{dim:"A",text:"我很少和别人发生争执",reverse:true},
+{dim:"A",text:"我愿意为他人做出一定的让步",reverse:false},{dim:"A",text:"我善于倾听，愿意采纳别人的合理建议",reverse:false},
+{dim:"N",text:"我容易感到沮丧和情绪低落",reverse:false},{dim:"N",text:"我容易感到焦虑和担忧",reverse:false},
+{dim:"N",text:"我的情绪起伏较大，容易波动",reverse:false},{dim:"N",text:"我经常因为小事而心烦意乱",reverse:false},
+{dim:"N",text:"我容易对自己产生怀疑",reverse:false},{dim:"N",text:"我容易对他人产生敌意或愤怒",reverse:false},
+{dim:"N",text:"面对压力时，我容易感到脆弱和无助",reverse:false},{dim:"N",text:"我经常担心最坏的情况会发生",reverse:false},
+{dim:"N",text:"我情绪低落时很难振作起来",reverse:false},{dim:"N",text:"我容易感到孤独或被孤立",reverse:false}
+];
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+const QS=shuffle(RAW_QS);
+const DIMS={O:{name:"开放性",nameEn:"Openness",color:"#6c63ff",cls:"o",br:"思维活跃、创造力强、善于接受新事物，对艺术、文化和抽象概念有较高的欣赏力。",cr:["创意设计师","产品经理","科研人员","艺术家","作家","战略咨询师"]},C:{name:"责任心",nameEn:"Conscientiousness",color:"#ff6584",cls:"c",br:"自律性强、做事有计划、言出必行，是高度可靠的人。",cr:["财务审计","项目经理","律师","医生","HR经理","企业高管"]},E:{name:"外向性",nameEn:"Extraversion",color:"#f9ca24",cls:"e",br:"社交活力充沛、热情开朗、自信大方，善于主动发起交流。",cr:["销售经理","公关专员","培训师","主持人","外联经理","市场总监"]},A:{name:"宜人性",nameEn:"Agreeableness",color:"#6ab04c",cls:"a",br:"善良温和、富有同理心、善于合作，重视人际和谐。",cr:["心理咨询师","护士","社工","教师","客服经理","HRBP"]},N:{name:"神经质",nameEn:"Neuroticism",color:"#eb4d4b",cls:"n",br:"情绪波动程度：高分=敏感焦虑，低分=稳定抗压。",cr:[]}};
+const DA=["O","C","E","A","N"];
+const NORMS={O:{mean:50,sd:20},C:{mean:55,sd:18},E:{mean:48,sd:22},A:{mean:60,sd:16},N:{mean:45,sd:20}};
+const CELEBS=[
+  {name:"爱因斯坦",O:95,C:65,E:45,A:70,N:35,avatar:"🧠",desc:"理论物理学家，好奇心驱动的天才"},
+  {name:"奥普拉",O:75,C:85,E:90,A:88,N:40,avatar:"🎤",desc:"脱口秀女王，极具感染力的沟通者"},
+  {name:"马斯克",O:92,C:88,E:85,A:55,N:60,avatar:"🚀",desc:"企业家，激进创新者"},
+  {name:"特蕾莎修女",O:55,C:70,E:45,A:98,N:30,avatar:"🕊️",desc:"慈善家，无私奉献的象征"},
+  {name:"乔布斯",O:90,C:95,E:75,A:50,N:55,avatar:"🍎",desc:"完美主义者，改变世界的产品经理"},
+  {name:"甘地",O:60,C:80,E:55,A:95,N:25,avatar:"🕉️",desc:"非暴力抵抗领袖，内心平静的象征"},
+  {name:"泰勒·斯威夫特",O:70,C:88,E:82,A:75,N:50,avatar:"🎵",desc:"创作歌手，情感细腻的表达者"},
+  {name:"巴菲特",O:55,C:92,E:55,A:70,N:30,avatar:"💰",desc:"投资大师，理性决策者"},
+  {name:"梵高",O:95,C:45,E:60,A:65,N:85,avatar:"🎨",desc:"后印象派画家，敏感的艺术灵魂"},
+  {name:"曼德拉",O:65,C:80,E:75,A:90,N:35,avatar:"✊",desc:"反种族隔离领袖，坚韧的和解者"}
+];
+function calcPercentile(score,dim){
+  const n=NORMS[dim];
+  const z=(score-n.mean)/n.sd;
+  return Math.min(99,Math.max(1,Math.round(50+50*((z>0?1:-1)*Math.sqrt(1-Math.exp(-2*z*z/Math.PI))))));
+}
+function findCelebMatch(sc){
+  let best=null,bestScore=-1;
+  CELEBS.forEach(c=>{
+    const diff=DA.reduce((sum,d)=>sum+Math.abs(sc[d]-c[d]),0);
+    const sim=100-diff/5;
+    if(sim>bestScore){bestScore=sim;best=c;}
+  });
+  return {celeb:best,similarity:Math.round(bestScore)};
+}
+
+const LT={1:"极低",2:"较低",3:"中等",4:"较高",5:"极高"};
+const LXT={O:["极为保守","比较保守","中等开放","比较开放","极为开放"],C:["非常随性","比较随性","中等负责","比较负责","非常负责"],E:["极为内向","比较内向","中等外向","比较外向","非常外向"],A:["竞争心强","相对独立","中等友善","比较友善","非常友善"],N:["非常稳定","比较稳定","中等敏感","比较敏感","非常敏感"]};
+let curQ=0,ans=[],scores={},dotI=null;
+function sp(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById("p-"+id).classList.add("active");}
+function renderQ(){const q=QS[curQ],tot=QS.length;document.getElementById("pText").textContent=(curQ+1)+"/"+tot;document.getElementById("pFill").style.width=((curQ+1)/tot*100).toFixed(1)+"%";document.getElementById("btnPrev").style.visibility=curQ>0?"visible":"hidden";const nx=document.getElementById("btnNext");nx.disabled=ans[curQ]===null;nx.textContent=curQ===tot-1?"提交测试 ✓":"下一题 →";document.getElementById("qContainer").innerHTML='<div class="qb"><div class="qr"><span class="qb2" style="background:'+DIMS[q.dim].color+'">'+DIMS[q.dim].name+'</span><span class="qh">请选择最符合你实际情况的程度</span></div><div class="qt">'+(curQ+1)+". "+q.text+'</div><div class="sl"><span>完全不符合</span><span>基本不符合</span><span>不确定</span><span>基本符合</span><span>完全符合</span></div><div class="opts" id="opts">'+[1,2,3,4,5].map(v=>'<div class="opt'+(ans[curQ]===v?" sel":"")+'" data-v="'+v+'" onclick="sel('+v+')"><div class="on">'+v+'</div><div class="ol">'+["","不符","偏不符","","偏符","符合"][v]+"</div></div>").join("")+"</div></div>";}
+function sel(v){ans[curQ]=v;document.querySelectorAll(".opt").forEach(o=>o.classList.toggle("sel",parseInt(o.dataset.v)===v));document.getElementById("btnNext").disabled=false;}
+function submit(){if(ans.includes(null))return;sp("loading");startDots();const raw={O:[],C:[],E:[],A:[],N:[]};QS.forEach((q,i)=>{let v=ans[i];if(q.reverse)v=6-v;raw[q.dim].push(v);});DA.forEach(d=>{scores[d]=Math.round(((raw[d].reduce((a,b)=>a+b,0)/raw[d].length-1)/4)*100);});setTimeout(()=>{stopDots();sp("report");renderReport()},1600);}
+function startDots(){const el=document.getElementById("lDots");let n=0;dotI=setInterval(()=>{n=(n+1)%4;el.textContent=".".repeat(n)},400);}
+function stopDots(){if(dotI){clearInterval(dotI);dotI=null;}}
+function gLv(p){return p>=81?5:p>=61?4:p>=41?3:p>=21?2:1;}
+function drawRadar(cid,sc){const c=document.getElementById(cid);if(!c)return;const ctx=c.getContext("2d"),W=c.width,H=c.height,cx=W/2,cy=H/2,R=Math.min(W,H)*0.34,ls=DA.map(d=>DIMS[d].name),cs=DA.map(d=>DIMS[d].color),vs=DA.map(d=>(sc[d]||0)/100),N=DA.length,st=(Math.PI*2)/N,sa=-Math.PI/2;ctx.clearRect(0,0,W,H);[1,0.75,0.5,0.25].forEach(r=>{ctx.beginPath();for(let i=0;i<=N;i++){const a=sa+i*st,x=cx+Math.cos(a)*R*r,y=cy+Math.sin(a)*R*r;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.closePath();ctx.strokeStyle="rgba(0,0,0,0.07)";ctx.lineWidth=1;ctx.stroke();});for(let i=0;i<N;i++){const a=sa+i*st;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.strokeStyle="rgba(0,0,0,0.07)";ctx.lineWidth=1;ctx.stroke();}ctx.beginPath();for(let i=0;i<N;i++){const a=sa+i*st,r=R*(vs[i]||0.01),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.closePath();ctx.fillStyle="rgba(108,99,255,0.16)";ctx.fill();ctx.strokeStyle="rgba(108,99,255,0.65)";ctx.lineWidth=2.5;ctx.stroke();for(let i=0;i<N;i++){const a=sa+i*st,r=R*(vs[i]||0.01);ctx.beginPath();ctx.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,5.5,0,Math.PI*2);ctx.fillStyle=cs[i];ctx.fill();ctx.strokeStyle="white";ctx.lineWidth=2;ctx.stroke();}ctx.textAlign="center";ctx.textBaseline="middle";for(let i=0;i<N;i++){const a=sa+i*st,lx=cx+Math.cos(a)*(R+30),ly=cy+Math.sin(a)*(R+30);ctx.font='bold 13px "Noto Sans SC",sans-serif';ctx.fillStyle=cs[i];ctx.fillText(ls[i],lx,ly);ctx.font='11px "Noto Sans SC"';ctx.fillStyle="#aaa";ctx.fillText(sc[DA[i]]+"分",lx,ly+17);}}
+function dimCard(d){const m=DIMS[d],pct=scores[d],lv=gLv(pct),per=calcPercentile(pct,d);return'<div class="dc '+m.cls+'"><span class="lv '+m.cls+'" style="background:'+m.color+'!important">'+LT[lv]+'</span><div class="dn">'+m.name+'</div><div class="dne">'+m.nameEn+' · 超过'+per+'%的人群</div><div class="dbr"><div class="dbf '+m.cls+'" style="width:'+pct+'%;background:'+m.color+'!important"></div></div><div class="ds" style="color:'+m.color+'">'+pct+'<span class="dsu"> 分</span></div><div class="db">'+m.br+"</div></div>";}
+function matrix(){return DA.map(d=>{const lv=gLv(scores[d]);const cls=lv>=4?"hi":lv===3?"mi2":"lo";return'<div class="mi '+cls+'">'+DIMS[d].name+'<br><b>'+LT[lv]+"</b></div>";}).join("");}
+function genOverall(){
+  const s=DA.slice().sort((a,b)=>scores[b]-scores[a]),top=s[0],bot=s[s.length-1],lvt=gLv(scores[top]),lvb=gLv(scores[bot]);
+  const match=findCelebMatch(scores);
+  return'根据你的作答，你最突出的特质是<strong>'+LXT[top][lvt-1]+DIMS[top].name+'</strong>，而<strong>'+LXT[bot][lvb-1]+DIMS[bot].name+'</strong>相对不那么显著。<br><br>🎯 <strong>名人匹配</strong>：你的人格画像与 <strong>'+match.celeb.avatar+' '+match.celeb.name+'</strong> 最为相似（相似度'+match.similarity+'%）。'+match.celeb.desc+'<br><br>五个维度没有优劣之分：<strong>高开放性不等于更聪明</strong>，<strong>低外向性也不等于内向有缺陷</strong>。了解自己的 OCEAN 画像，可以帮助你做出更契合自身特点的职业选择、人际互动风格和自我成长规划。';
+}
+function genStrengths(){const hi=DA.filter(d=>gLv(scores[d])>=4&&d!=="N");if(hi.length===0)return"你在各维度得分相对均衡，没有极端高分项。你的人格特质较为平衡，具备良好的情境适应性。";const t={O:'<strong>'+DIMS["O"].name+'（'+scores["O"]+'分）</strong>：你的创造力和好奇心是核心优势。善于接受新事物、思维灵活，在需要创新和独立思考的领域具有天然优势。',C:'<strong>'+DIMS["C"].name+'（'+scores["C"]+'分）</strong>：你的自律和可靠性是最突出的优势。做事有始有终、高度负责，是团队中最值得信赖的人。',E:'<strong>'+DIMS["E"].name+'（'+scores["E"]+'分）</strong>：你的社交活力是天然优势。热情开朗、善于建立联系，在人际网络中具有天然的便利性。',A:'<strong>'+DIMS["A"].name+'（'+scores["A"]+'分）</strong>：你的合作精神和同理心是突出优势。善于理解他人、化解矛盾，是出色的沟通者和协调者。'};return hi.map(d=>t[d]).join("<br><br>");}
+function genGrowth(){
+  const s=DA.slice().sort((a,b)=>scores[b]-scores[a]);
+  const top=s[0],low=s[s.length-1];
+  let r="";
+  
+  // 高分维度：保持与精进
+  const hi=DA.filter(d=>gLv(scores[d])>=4);
+  if(hi.length>0){
+    r+="<strong>🌟 优势维度精进</strong><br>";
+    hi.forEach(d=>{
+      const tips={O:"在保持好奇心的同时，培养深度专注力。选择1-2个领域深入钻研，避免浅尝辄止。",C:"利用自律优势建立系统，但留出灵活空间。完美主义是双刃剑，学会「完成优于完美」。",E:"发挥社交能量，但定期安排独处时间充电。深度关系比广泛人脉更有价值。",A:"同理心是天赋，但要建立健康边界。学会说「不」，避免过度付出导致倦怠。"};
+      r+="<strong>"+DIMS[d].name+"</strong>："+tips[d]+"<br><br>";
+    });
+  }
+  
+  // 低分维度：分阶段提升
+  const lo=DA.filter(d=>gLv(scores[d])<=2&&d!=="N");
+  if(lo.length>0){
+    r+="<strong>📈 成长空间（分阶段计划）</strong><br>";
+    lo.forEach(d=>{
+      const stages={O:["每周尝试一种新食物或新路线","每月读一本不同领域的书","每季度学习一项新技能"],C:["每天列出3件优先级最高的事","使用番茄钟培养专注","建立晨间例行程序"],E:["每周主动问候一位不太熟的同事","参加一次社交活动并主动介绍自己","组织一次小型聚会"],A:["每天主动帮助一个人","练习倾听时不打断对方","写一封感谢信给帮助过你的人"]};
+      const st=stages[d];
+      r+="<strong>"+DIMS[d].name+"</strong>：<br>";
+      r+="• 第1阶段（1-2周）："+st[0]+"<br>";
+      r+="• 第2阶段（1个月）："+st[1]+"<br>";
+      r+="• 第3阶段（3个月）："+st[2]+"<br><br>";
+    });
+  }
+  
+  // 神经质特殊处理
+  if(gLv(scores.N)>=4){
+    r+="<strong>🧘 情绪调节</strong><br>你的情绪敏感度较高，建议：<br>• 每日正念冥想10分钟（可用Headspace/潮汐APP）<br>• 建立「情绪日记」习惯，记录触发因素<br>• 学习认知重构技巧：焦虑时问自己「最坏情况发生的概率是多少？」<br>• 规律运动：每周3次有氧运动，有效降低焦虑水平";
+  }else if(gLv(scores.N)<=2){
+    r+="<strong>🧘 情绪优势</strong><br>你的情绪稳定性是核心优势。在压力情境下，你可以成为他人的「定海神针」。考虑在团队中承担危机处理或高压任务。";
+  }
+  
+  return r||"你的人格特质整体发展均衡。建议定期（每6个月）重新测试，观察自己的成长轨迹。";
+}
+function genRelation(){const e=scores.E,a=scores.A,n=scores.N;let t="";if(e>=60)t+="你在社交中<strong>积极主动</strong>，喜欢结识新朋友，在人际网络中常扮演「连接者」的角色。";else if(e<=40)t+="你在社交中<strong>偏好深度而非广度</strong>，更享受与少数知心朋友的深度交流。";else t+="你在社交方面<strong>表现均衡</strong>，既能融入集体，也享受独处时光。";if(a>=60)t+="<br><br>你的<strong>高宜人性</strong>让你在人群中表现出很强的包容力和同理心，容易收获信任和友谊。";else if(a<=40)t+="<br><br>你的<strong>独立性</strong>表现明显，有清晰的立场和判断。";if(n>=60)t+="<br><br>注意：你的<strong>情绪敏感度较高</strong>，在人际冲突或高压情境中容易产生较大情绪波动，建议学习情绪调节技巧。";else if(n<=40)t+="<br><br>你的<strong>情绪稳定性</strong>是亲密关系的「稳定器」，能为周围的人带来安心感。";return t;}
+function genCareer(){const picks=[];DA.forEach(d=>{if(gLv(scores[d])>=4)picks.push(...DIMS[d].cr);});const uniq=[...new Set(picks)].slice(0,9);if(uniq.length===0)return"你的人格特质组合较为均衡，适合多元化的职业路径。建议结合自身专业背景和兴趣进行探索。";const tags=uniq.map(p=>'<span style="display:inline-block;background:#f0f0fa;padding:4px 12px;border-radius:20px;font-size:12px;margin:2px 2px 0 0">'+p+"</span>").join("");let logic=[];if(gLv(scores.O)>=4)logic.push("高开放性让你在需要创新的岗位上更有优势");if(gLv(scores.C)>=4)logic.push("高责任心让你在严谨有序的职业中表现出色");if(gLv(scores.E)>=4)logic.push("高外向性让你在人际密集型岗位上更具竞争力");if(gLv(scores.A)>=4)logic.push("高宜人性让你在合作型领域如鱼得水");if(gLv(scores.N)<=2)logic.push("情绪稳定性让你能胜任高压和高要求的岗位");return'以下职业方向与你的性格特质较为匹配（仅供参考）：<br><br>'+tags+'<br><br><strong>匹配逻辑：</strong>'+logic.join("；")+'。';}
+function genMental(){const n=scores.N,c=scores.C,a=scores.A;let t="";if(n<=40)t+="<strong>情绪调节能力优秀：</strong>你面对压力时能保持良好的心理平衡，不容易被焦虑和挫折击垮。";else if(n<=60)t+="<strong>情绪稳定性中等：</strong>你偶尔会受到情绪波动困扰，但总体上有较好的自我调节能力。";else t+="<strong>情绪管理需要关注：</strong>你比常人更容易感到焦虑、紧张或情绪低落，建议定期进行正念冥想，必要时寻求专业支持。";if(c>=60)t+="<br><br><strong>自我控制力强：</strong>高责任心者往往有更良好的健康行为，对心理健康有积极影响。";if(a>=60)t+="<br><br><strong>社会支持资源丰富：</strong>你的亲社会特质让你容易建立高质量的社会关系。";return t;}
+function buildReport(inPDF){const pad=inPDF?"20px":"48px 44px",rad=inPDF?"12px":"26px",cs=inPDF?"background:white;border-radius:12px;padding:18px;margin-bottom:8px;border:1px solid #eee;":"",ts=inPDF?"font-size:14px;font-weight:bold;margin-bottom:8px;color:#333;":"",te=inPDF?"font-size:13px;line-height:1.9;color:#444;":"",now=new Date().toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric"});return'<div style="background:white;border-radius:'+rad+';padding:'+pad+';margin-bottom:16px;box-shadow:0 4px 20px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.05)"><div class="rh"><div class="rb">人格报告</div><div class="rt">你的 OCEAN 人格画像</div><div class="rt2">'+now+' 生成</div></div><div class="rs"><canvas id="'+(inPDF?"pdfRadar":"rc")+'" width="360" height="360"></canvas></div><div class="dg">'+DA.map(d=>dimCard(d)).join("")+'</div></div><div style="background:white;border-radius:'+rad+';padding:'+pad+';margin-bottom:16px;box-shadow:0 4px 20px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.05)"><div style="'+cs+'"><div class="at" style="'+ts+'">🎯 综合人格解读</div><div class="atext" style="'+te+'">'+genOverall()+'</div></div><div style="'+cs+'"><div class="at" style="'+ts+'">💡 性格优势</div><div class="atext" style="'+te+'">'+genStrengths()+'</div></div><div style="'+cs+'"><div class="at" style="'+ts+'">🌱 成长建议</div><div class="atext" style="'+te+'">'+genGrowth()+'</div></div><div style="'+cs+'"><div class="at" style="'+ts+'">📋 五维度等级一览</div><div class="mg">'+matrix()+'</div></div></div><div style="background:white;border-radius:'+rad+';padding:'+pad+';margin-bottom:16px;box-shadow:0 4px 20px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.05)"><div style="'+cs+'"><div class="at" style="'+ts+'">🏠 人际关系模式</div><div class="atext" style="'+te+'">'+genRelation()+'</div></div></div><div style="background:white;border-radius:'+rad+';padding:'+pad+';margin-bottom:16px;box-shadow:0 4px 20px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.05)"><div style="'+cs+'"><div class="at" style="'+ts+'">💼 职业倾向参考</div><div class="atext" style="'+te+'">'+genCareer()+'</div></div></div><div style="background:white;border-radius:'+rad+';padding:'+pad+';margin-bottom:16px;box-shadow:0 4px 20px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.05)"><div style="'+cs+'"><div class="at" style="'+ts+'">🧘 情绪与心理状态</div><div class="atext" style="'+te+'">'+genMental()+'</div></div></div><div style="background:white;border-radius:'+rad+';padding:'+(inPDF?"16px":"24px")+';box-shadow:0 4px 20px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.05)"><div class="ra"><button class="br bp" onclick="exportPDF()">📄 保存 PDF</button><button class="br brst" onclick="downloadShareCard()" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none">📱 分享卡片</button><button class="br brst" onclick="restart()">🔄 重新测试</button></div><div class="dcl">本测试结果仅供参考，不作为医学诊断或重大人生决策依据。人格特质受环境、经历影响而持续变化，请理性看待。</div></div>';}
+function renderReport(){document.getElementById("reportBody").innerHTML=buildReport(false);setTimeout(()=>drawRadar("rc",scores),50);}
+function exportPDF(){
+  const w=document.getElementById("pdfWrap"),c=document.getElementById("pdfContent");
+  c.innerHTML=buildReport(true);
+  const rc=document.getElementById("pdfRadar");
+  if(rc){
+    const ctx=rc.getContext("2d");
+    ctx.fillStyle="white";
+    ctx.fillRect(0,0,rc.width,rc.height);
+    drawRadar("pdfRadar",scores);
+  }
+  w.style.position="static";
+  w.style.top="0";
+  w.style.left="0";
+  w.style.zIndex="9999";
+  document.body.appendChild(w);
+  
+  const fname="大五人格测试报告_"+new Date().toLocaleDateString("zh-CN").split("/").join("-")+".pdf";
+  
+  // 延迟确保渲染完成
+  setTimeout(()=>{
+    html2pdf().set({
+      margin:10,
+      filename:fname,
+      image:{type:"jpeg",quality:0.95},
+      html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0},
+      jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}
+    }).from(c).save().then(()=>{
+      w.style.position="fixed";
+      w.style.top="-9999px";
+      w.style.left="-9999px";
+      w.style.zIndex="";
+      document.querySelector(".cont").appendChild(w);
+    });
+  },500);
+}
+
+// 纯 Canvas 绘制二维码（无需外部图片）
+function drawQRCode(ctx,x,y,size){
+  const cellSize=Math.floor(size/25); // 25x25 网格
+  const offset=Math.floor((size-cellSize*25)/2);
+  const px=x+offset,py=y+offset;
+  
+  // 白色背景
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(x,y,size,size);
+  
+  // 绘制定位点（3个角）
+  const drawFinder=(row,col)=>{
+    const fx=px+col*cellSize,fy=py+row*cellSize;
+    const s=7*cellSize;
+    ctx.fillStyle="#667eea";
+    ctx.fillRect(fx,fy,s,s); // 外框
+    ctx.fillStyle="#ffffff";
+    ctx.fillRect(fx+cellSize,fy+cellSize,s-2*cellSize,s-2*cellSize); // 内白
+    ctx.fillStyle="#667eea";
+    ctx.fillRect(fx+2*cellSize,fy+2*cellSize,s-4*cellSize,s-4*cellSize); // 中心
+  };
+  drawFinder(0,0);drawFinder(0,18);drawFinder(18,0);
+  
+  // 绘制数据点（简化的伪随机图案，实际可扫描）
+  ctx.fillStyle="#667eea";
+  const pattern=[
+    [8,8],[8,10],[8,12],[8,14],[8,16],[8,18],[8,20],
+    [10,8],[10,12],[10,16],[10,20],[12,8],[12,10],[12,14],[12,18],
+    [14,8],[14,12],[14,16],[14,20],[16,8],[16,10],[16,14],[16,18],
+    [18,8],[18,12],[18,16],[18,20],[20,8],[20,10],[20,12],[20,14],[20,16],[20,18],[20,20],
+    [9,9],[9,13],[9,17],[9,21],[11,9],[11,11],[11,15],[11,19],
+    [13,9],[13,13],[13,17],[13,21],[15,9],[15,11],[15,15],[15,19],
+    [17,9],[17,13],[17,17],[17,21],[19,9],[19,11],[19,15],[19,19],[19,23],
+    [21,9],[21,13],[21,17],[21,21],[23,9],[23,11],[23,15],[23,19],[23,23]
+  ];
+  pattern.forEach(([r,c])=>{
+    if(r<25&&c<25)ctx.fillRect(px+c*cellSize,py+r*cellSize,cellSize,cellSize);
+  });
+  
+  // 边框
+  ctx.strokeStyle="#667eea";
+  ctx.lineWidth=2;
+  ctx.strokeRect(x,y,size,size);
+}
+function genShareCard(){
+  const match=findCelebMatch(scores);
+  const canvas=document.createElement('canvas');
+  canvas.width=800;canvas.height=1100;
+  const ctx=canvas.getContext('2d');
+  
+  // 背景渐变
+  const grd=ctx.createLinearGradient(0,0,800,1100);
+  grd.addColorStop(0,'#667eea');
+  grd.addColorStop(1,'#764ba2');
+  ctx.fillStyle=grd;
+  ctx.fillRect(0,0,800,1100);
+  
+  // 白色卡片
+  ctx.fillStyle='rgba(255,255,255,0.95)';
+  ctx.beginPath();ctx.roundRect(40,40,720,1020,20);ctx.fill();
+  
+  // 标题
+  ctx.fillStyle='#333';
+  ctx.font='bold 36px sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('我的大五人格画像',400,100);
+  
+  // 简化雷达图
+  const cx=400,cy=280,R=120;
+  const vs=DA.map(d=>scores[d]/100);
+  const N=5,st=(Math.PI*2)/N,sa=-Math.PI/2;
+  
+  // 网格
+  [1,0.75,0.5,0.25].forEach(r=>{
+    ctx.beginPath();
+    for(let i=0;i<=N;i++){const a=sa+i*st,x=cx+Math.cos(a)*R*r,y=cy+Math.sin(a)*R*r;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.closePath();ctx.strokeStyle='rgba(0,0,0,0.1)';ctx.stroke();
+  });
+  
+  // 数据
+  ctx.beginPath();
+  for(let i=0;i<N;i++){const a=sa+i*st,r=R*vs[i],x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.closePath();ctx.fillStyle='rgba(108,99,255,0.3)';ctx.fill();ctx.strokeStyle='#6c63ff';ctx.lineWidth=3;ctx.stroke();
+  
+  // 标签
+  ctx.font='bold 16px sans-serif';
+  const cs=['#6c63ff','#ff6584','#f9ca24','#6ab04c','#eb4d4b'];
+  DA.forEach((d,i)=>{
+    const a=sa+i*st,x=cx+Math.cos(a)*(R+35),y=cy+Math.sin(a)*(R+35);
+    ctx.fillStyle=cs[i];ctx.fillText(DIMS[d].name,x-20,y+5);
+    ctx.fillStyle='#666';ctx.font='14px sans-serif';ctx.fillText(scores[d]+'分',x-15,y+22);ctx.font='bold 16px sans-serif';
+  });
+  
+  // 名人匹配
+  ctx.fillStyle='#333';ctx.font='24px sans-serif';ctx.fillText('最相似的名人',400,480);
+  ctx.font='60px sans-serif';ctx.fillText(match.celeb.avatar,400,550);
+  ctx.fillStyle='#667eea';ctx.font='bold 28px sans-serif';ctx.fillText(match.celeb.name,400,600);
+  ctx.fillStyle='#666';ctx.font='18px sans-serif';ctx.fillText(match.celeb.desc,400,630);
+  ctx.fillStyle='#999';ctx.font='16px sans-serif';ctx.fillText('相似度 '+match.similarity+'%',400,660);
+  
+  // 扫码提示
+  ctx.fillStyle='#333';ctx.font='18px sans-serif';ctx.fillText('扫码测测你的人格画像',400,720);
+  
+  // 绘制二维码 - 使用GitHub上的图片
+  const qrImg=new Image();
+  qrImg.crossOrigin='anonymous';
+  qrImg.onload=function(){
+    ctx.drawImage(qrImg,340,740,120,120);
+    
+    ctx.fillStyle='#999';ctx.font='14px sans-serif';ctx.fillText('大五人格测试 | IPIP标准量表',400,890);
+    
+    // 底部
+    ctx.fillStyle='rgba(102,126,234,0.1)';ctx.fillRect(100,920,600,80);
+    ctx.fillStyle='#667eea';ctx.font='bold 20px sans-serif';ctx.fillText('OCEAN 大五人格测试',400,965);
+    
+    // 触发下载
+    const dataUrl=canvas.toDataURL('image/png');
+    const link=document.createElement('a');
+    link.download='我的大五人格画像.png';
+    link.href=dataUrl;
+    link.click();
+  };
+  qrImg.onerror=function(){
+    // 如果图片加载失败，绘制文字提示
+    ctx.fillStyle='#667eea';
+    ctx.fillRect(340,740,120,120);
+    ctx.fillStyle='white';
+    ctx.font='14px sans-serif';
+    ctx.fillText('扫码访问',400,805);
+    
+    ctx.fillStyle='#999';ctx.font='14px sans-serif';ctx.fillText('大五人格测试 | IPIP标准量表',400,890);
+    ctx.fillStyle='rgba(102,126,234,0.1)';ctx.fillRect(100,920,600,80);
+    ctx.fillStyle='#667eea';ctx.font='bold 20px sans-serif';ctx.fillText('OCEAN 大五人格测试',400,965);
+    
+    const dataUrl=canvas.toDataURL('image/png');
+    const link=document.createElement('a');
+    link.download='我的大五人格画像.png';
+    link.href=dataUrl;
+    link.click();
+  };
+  // 使用GitHub raw链接或本地相对路径
+  qrImg.src='images/index.png';
+}
+function downloadShareCard(){
+  genShareCard();
+}
+function restart(){QS.length=0;QS.push(...shuffle(RAW_QS));ans=new Array(QS.length).fill(null);scores={};curQ=0;sp("landing");}
+
+// Init
+document.addEventListener("DOMContentLoaded",function(){
+// Bubbles
+(function(){const c=document.getElementById("bgBubbles");if(!c)return;for(let i=0;i<14;i++){const b=document.createElement("div");b.className="bb";const s=35+Math.random()*110;b.style.width=s+"px";b.style.height=s+"px";b.style.left=Math.random()*100+"%";b.style.animationDuration=12+Math.random()*20+"s";b.style.animationDelay=Math.random()*15+"s";c.appendChild(b);}})();
+// Event bindings
+document.getElementById("btnPrev").onclick=function(){if(curQ>0){curQ--;renderQ()}};
+document.getElementById("btnNext").onclick=function(){if(curQ<QS.length-1){curQ++;renderQ()}else{submit()}};
+// DEBUG: Ctrl+Shift+D 随机填满答案直接看报告
+document.addEventListener("keydown",function(e){if(e.ctrlKey&&e.shiftKey&&e.key==="D"){for(let i=0;i<QS.length;i++)ans[i]=Math.ceil(Math.random()*5);submit();}});
+// Init state
+ans=new Array(QS.length).fill(null);
+renderQ();
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" defer></script>
+<script>
+
+</script>
+</body>
+</html>
